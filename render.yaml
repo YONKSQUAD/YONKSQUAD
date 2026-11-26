@@ -1,0 +1,51 @@
+# Blueprint de Render: API (Web Service) + frontend (Static Site).
+# Los valores marcados sync:false se rellenan en el panel de Render al crear el Blueprint.
+services:
+  - type: web
+    name: artista-api
+    runtime: node
+    rootDir: .
+    buildCommand: npm ci --workspace server --include-workspace-root
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false   # p. ej. https://artista-web.onrender.com,https://tudominio.com
+      - key: PUBLIC_SITE_URL
+        sync: false   # p. ej. https://artista-web.onrender.com
+
+  - type: web
+    name: artista-web
+    runtime: static
+    rootDir: .
+    buildCommand: npm ci --workspace client --include-workspace-root && npm run build --workspace client
+    staticPublishPath: client/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        sync: false   # p. ej. https://artista-api.onrender.com
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+    routes:
+      # Rewrite de la SPA: /eventos/mi-evento, /diario/x, /admin/... funcionan al recargar
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN

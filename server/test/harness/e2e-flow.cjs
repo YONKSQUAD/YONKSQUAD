@@ -1,0 +1,147 @@
+const { chromium } = require('playwright');
+const B = 'http://localhost:4173';
+const out = process.env.SHOTS_DIR || require('node:os').tmpdir() + '/';
+const log = (...a) => console.log('✔', ...a);
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  // admin sin sesión → login
+  await p.goto(B + '/admin/eventos');
+  await p.waitForURL('**/admin/login');
+  log('ruta protegida redirige a /admin/login');
+  await p.fill('#email', 'admin@example.com');
+  await p.fill('#password', 'mala');
+  await p.click('.login-window button[type=submit]');
+  await p.getByText('Correo o contraseña incorrectos.').waitFor();
+  log('contraseña incorrecta muestra error');
+  await p.fill('#password', 'harness-admin-pass');
+  await p.click('.login-window button[type=submit]');
+  await p.waitForURL('**/admin/eventos');
+  await p.getByText('Tus eventos').waitFor();
+  log('login admin OK');
+  // nuevo evento
+  await p.click('text=+ Nuevo evento');
+  await p.fill('#ev-title', 'Noche de ruido');
+  await p.fill('#ev-date', '2030-12-12T20:00');
+  await p.fill('#ev-city', 'CDMX');
+  await p.fill('#ev-venue', 'Foro Central (ficticio)');
+  await p.fill('#ev-ticket', 'javascript:alert(1)');
+  await p.click('text=Guardar borrador');
+  await p.getByText('Debe ser un enlace completo').waitFor();
+  log('URL inválida → error por campo');
+  await p.fill('#ev-ticket', 'https://example.com/boletos');
+  // cartel
+  await p.click('text=Cambiar cartel');
+  await p.setInputFiles('#up-image', out + 'events.png');
+  await p.fill('#alt-image', 'Cartel de prueba');
+  await p.click('.dialog .btn-primary:has-text("Subir")');
+  await p.locator('.editor-media .media-preview img').waitFor();
+  log('cartel subido y asignado');
+  await p.click('text=Guardar borrador');
+  await p.getByText('Borrador guardado').waitFor();
+  log('borrador guardado');
+  let res = await (await p.request.get('http://localhost:4100/api/events/noche-de-ruido')).status();
+  if (res !== 404) throw new Error('borrador visible');
+  log('borrador NO visible en API pública (404)');
+  await p.click('.editor-actions .btn-primary');
+  await p.getByText('Cambios publicados').waitFor();
+  await p.screenshot({ path: out + 'admin-events.png' });
+  res = await (await p.request.get('http://localhost:4100/api/events/noche-de-ruido')).status();
+  if (res !== 200) throw new Error('publicado no visible');
+  log('al publicar aparece en API pública');
+  // recarga
+  await p.reload();
+  await p.getByText('Noche de ruido').first().waitFor();
+  log('cambios sobreviven a la recarga');
+  // música
+  await p.goto(B + '/admin/musica?editar=nuevo');
+  await p.fill('#mu-url', 'https://www.youtube.com/watch?v=abc');
+  await p.getByText('Solo se admiten enlaces de open.spotify.com.').first().waitFor();
+  log('enlace inválido → mensaje útil (cliente)');
+  await p.fill('#mu-title', 'Ruido de fondo');
+  await p.click('text=Mostrar en la web');
+  await p.click('.editor-actions button[type=submit]');
+  await p.locator('.notice.is-error').waitFor();
+  log('servidor rechaza enlace inválido: ' + (await p.locator('.notice.is-error').innerText()));
+  await p.fill('#mu-url', 'https://open.spotify.com/intl-es/track/4cOdK2wGLETKBW3PvgPWqT?si=x');
+  await p.locator('.embed-preview iframe').waitFor();
+  log('vista previa del embed: ' + await p.locator('.embed-preview iframe').getAttribute('src'));
+  await p.click('.editor-actions button[type=submit]');
+  await p.getByText('Guardado y visible').waitFor();
+  await p.screenshot({ path: out + 'admin-music.png' });
+  log('elemento musical guardado y visible');
+  // ajustes
+  await p.goto(B + '/admin/configuracion');
+  await p.fill('#artist_name', 'DJ Fotocopia');
+  await p.click('text=Guardar cambios');
+  await p.getByText('Cambios guardados').waitFor();
+  log('nombre del artista editado');
+  await p.goto(B + '/admin');
+  await p.getByText('Resumen').first().waitFor();
+  await p.screenshot({ path: out + 'admin-dash.png' });
+  // público
+  const pub = await ctx.newPage();
+  await pub.goto(B + '/musica');
+  await pub.locator('.persistent-player.is-docked iframe').waitFor();
+  await pub.waitForTimeout(400);
+  await pub.screenshot({ path: out + 'music-filled.png' });
+  log('musica.mp3 muestra embed oficial: ' + await pub.locator('.persistent-player iframe').getAttribute('src'));
+  const frameHandle = await pub.locator('.persistent-player iframe').elementHandle();
+  await pub.click('.side-link:has-text("Eventos")');
+  await pub.locator('.persistent-player.is-float').waitFor();
+  const same = await frameHandle.evaluate((el) => el.isConnected);
+  log('al navegar a eventos el iframe sigue montado (mismo nodo): ' + same);
+  await pub.screenshot({ path: out + 'events-miniplayer.png' });
+  // arrastre limitado
+  const bar = pub.locator('.persistent-player .win-titlebar');
+  const bb = await bar.boundingBox();
+  await pub.mouse.move(bb.x + 40, bb.y + 10); await pub.mouse.down(); await pub.mouse.move(-500, -500, { steps: 5 }); await pub.mouse.up();
+  const after = await pub.locator('.persistent-player').boundingBox();
+  log(`arrastre limitado a la pantalla: x=${after.x} y=${after.y}`);
+  // minimizar ventana principal y restaurar desde barra de tareas
+  await pub.click('.browser .tb-btn[aria-label="Minimizar ventana"]');
+  await pub.locator('.desktop-icons').waitFor();
+  await pub.screenshot({ path: out + 'desktop-min.png' });
+  await pub.click('.task-btn >> nth=0');
+  await pub.locator('.desktop-icons').waitFor({ state: 'detached' });
+  log('minimizar/restaurar desde barra de tareas');
+  await pub.goto(B + '/');
+  await pub.getByText('DJ Fotocopia').first().waitFor();
+  await pub.screenshot({ path: out + 'home-updated.png' });
+  log('cambio de configuración reflejado en la portada pública');
+  await pub.goto(B + '/eventos/noche-de-ruido');
+  await pub.getByRole('heading', { name: 'Noche de ruido' }).waitFor();
+  log('detalle abierto directamente por URL');
+  // no-admin
+  const ctx2 = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const q = await ctx2.newPage();
+  await q.goto(B + '/admin/login');
+  await q.fill('#email', 'fan@example.com'); await q.fill('#password', 'harness-fan-pass');
+  await q.click('.login-window button[type=submit]');
+  await q.getByText('no tiene permiso de administrador').first().waitFor();
+  const forged = await q.evaluate(async () => { localStorage.setItem('isAdmin', 'true'); const r = await fetch('http://localhost:4100/api/admin/events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer fan-token' }, body: '{"title":"x"}' }); return r.status; });
+  log('usuario sin permiso: acceso denegado en UI y API responde ' + forged);
+  // móvil
+  const m = await b.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const mp = await m.newPage();
+  for (const [n, u] of [['m-home', '/'], ['m-events', '/eventos'], ['m-post', '/diario/como-grabe-mi-primera-cinta']]) { await mp.goto(B + u, { waitUntil: 'networkidle' }); await mp.screenshot({ path: out + n + '.png' }); }
+  await mp.goto(B + '/musica', { waitUntil: 'networkidle' });
+  await mp.screenshot({ path: out + 'm-music.png' });
+  await mp.tap('.side-link:has-text("Diario")');
+  await mp.locator('.persistent-player.is-bar').waitFor();
+  await mp.screenshot({ path: out + 'm-bar.png' });
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || [...document.querySelectorAll('.browser-scroll')].some((e) => e.scrollWidth > e.clientWidth + 1));
+  log('360 px: barra de reproductor fija visible; desbordamiento horizontal: ' + overflow);
+  const mc = await m.newPage();
+  await mc.goto(B + '/admin/login');
+  await mc.fill('#email', 'admin@example.com'); await mc.fill('#password', 'harness-admin-pass'); await mc.click('.login-window button[type=submit]');
+  await mc.waitForURL('**/admin');
+  await mc.goto(B + '/admin/eventos?editar=nuevo');
+  await mc.getByText('Nuevo evento').first().waitFor();
+  await mc.screenshot({ path: out + 'm-admin.png', fullPage: false });
+  console.log('page errors:', errors);
+  await b.close();
+})().catch((e) => { console.error('FALLO', e.message); process.exit(1); });

@@ -1,0 +1,63 @@
+/* ============================================================
+   TOKENS · sistema visual "C:\ARTISTA"
+   Los acentos se sobrescriben desde Configuración (site_settings).
+   ============================================================ */
+:root {
+  /* base */
+  --black: #0a0a0a;
+  --ink: #111111;
+  --paper: #efebe1;          /* blanco sucio */
+  --paper-2: #e2ddd0;
+  --gray: #c3c3c3;           /* gris interfaz 95 */
+  --gray-light: #dfdfdf;
+  --gray-dark: #808080;
+  --gray-darker: #404040;
+  --white: #ffffff;
+
+  /* acentos (editables) */
+  --blue: #1f3dff;           /* azul eléctrico */
+  --magenta: #ff2d6f;
+  --acid: #d4ff00;           /* amarillo ácido */
+  --red: #ff2a1a;
+  --link: #0000ee;
+  --link-visited: #551a8b;
+  --pastel-pink: #ffc8e3;
+  --pastel-blue: #c7e3ff;
+
+  --titlebar-from: #000a8c;
+  --titlebar-to: var(--blue);
+
+  /* tipografía */
+  --font-display: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+  --font-mono: 'Space Mono', 'Courier New', ui-monospace, monospace;
+  --font-pixel: 'VT323', 'Courier New', monospace;
+  --font-ui: Tahoma, Verdana, 'Segoe UI', system-ui, sans-serif;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-hero: clamp(3.2rem, 11vw, 9.5rem);
+  --fs-title: clamp(2.6rem, 8vw, 6.5rem);
+
+  /* biseles estilo 95/98 */
+  --bevel-out: inset -1px -1px 0 var(--black), inset 1px 1px 0 var(--white), inset -2px -2px 0 var(--gray-dark), inset 2px 2px 0 var(--gray-light);
+  --bevel-in: inset -1px -1px 0 var(--white), inset 1px 1px 0 var(--black), inset -2px -2px 0 var(--gray-light), inset 2px 2px 0 var(--gray-dark);
+  --bevel-field: inset -1px -1px 0 var(--white), inset 1px 1px 0 var(--gray-dark), inset -2px -2px 0 var(--gray-light), inset 2px 2px 0 var(--black);
+  --hard-shadow: 6px 6px 0 var(--black);
+  --hard-shadow-sm: 3px 3px 0 var(--black);
+
+  --focus: 0 0 0 2px var(--black), 0 0 0 4px var(--acid);
+
+  --taskbar-h: 44px;
+  --mini-player-h: 0px;     /* se actualiza al abrir el reproductor en móvil */
+  --radius: 0;
+  --gutter: 16px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 760px) {
+  :root { --taskbar-h: 52px; }
+}
