@@ -4,22 +4,23 @@ import Taskbar from '../components/Taskbar.jsx';
 import PixelIcon from '../components/PixelIcon.jsx';
 import Window from '../components/Window.jsx';
 import { ErrorBox, Loading } from '../components/Status.jsx';
-import { DotFlower, ScribbleStar, Bolt } from '../components/Decor.jsx';
+import { DotFlower, ScribbleStar, Skull } from '../components/Decor.jsx';
 import { useSite } from '../lib/site.jsx';
 import { useWindows } from '../windows/WindowManager.jsx';
 import { PersistentPlayer, usePlayer } from '../player/PlayerProvider.jsx';
 import { SECTIONS, sectionFor } from './sections.js';
 
-export function LogoSticker({ settings, exeName }) {
-  return (
-    <Link to="/" className="logo-sticker" aria-label={`${settings?.artist_name || 'Artista'}: ir a inicio`}>
-      {settings?.logo?.public_url ? (
-        <img src={settings.logo.public_url} alt={settings.logo.alt_text || settings.artist_name} />
-      ) : (
-        <span className={`logo-text ${exeName.length > 14 ? 'is-long' : ''}`}><Bolt className="logo-bolt" /> <span>{exeName.replace(/_/g, '_\u200b')}</span></span>
-      )}
-    </Link>
-  );
+export function LogoSticker() {
+  
+return (
+    
+<Link to="/" className="logo-sticker" aria-label="YNKY: ir a inicio">
+      
+<img src="/logo.png" alt="YNKY" />
+    
+</Link>
+  
+);
 }
 
 function Collage({ settings }) {

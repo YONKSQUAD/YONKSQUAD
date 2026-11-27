@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Glyph } from './Window.jsx';
 import PixelIcon from './PixelIcon.jsx';
-import { Bolt } from './Decor.jsx';
+import { Skull } from './Decor.jsx';
 import { useWindows } from '../windows/WindowManager.jsx';
 import { useToast } from '../lib/toast.jsx';
 
@@ -73,7 +73,7 @@ export default function BrowserFrame({ title, children, menus = [], statusText, 
       inert={hidden || undefined}
     >
       <div className="win-titlebar" onDoubleClick={win.toggleMaximize}>
-        <span className="win-title"><Bolt className="title-bolt" /> {title}</span>
+        <span className="win-title"><Skull className="title-skull" /> {title}</span>
         <div className="win-controls">
           <button type="button" className="tb-btn" onClick={() => win.minimize('browser')} aria-label="Minimizar ventana">{Glyph.min}</button>
           <button type="button" className="tb-btn hide-mobile" onClick={win.toggleMaximize} aria-label={browser.maximized ? 'Restaurar tamaño' : 'Maximizar'}>{browser.maximized ? Glyph.restore : Glyph.max}</button>

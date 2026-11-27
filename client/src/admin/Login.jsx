@@ -14,6 +14,7 @@ export default function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   usePageMeta({ title: 'Iniciar sesión' });
@@ -56,8 +57,16 @@ export default function Login() {
               </div>
               {mode === 'login' && (
                 <div className="field">
-                  <label htmlFor="password">Contraseña</label>
-                  <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <label htmlFor="password">Contraseña</label>          
+            <div className="pass-wrap">                 
+            <input id="password" className="input" type={showPass ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />                 
+            <button type="button" className="pass-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={showPass}>                     
+            <svg viewBox="0 0 16 16" width="18" height="18" shapeRendering="crispEdges" aria-hidden="true">                     
+            <path fill="currentColor" d="M5 4h6v1h2v1h1v1h1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2V9H1V7h1V6h1V5h2zM7 6v1H6v2h1v1h2V9h1V7H9V6z" />                     
+            {showPass ? null : <path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1H9V9H8V8H7V7H6V6H5V5H4V4H3V3H2z" />}                     
+            </svg>                  
+            </button>            
+            </div>
                 </div>
               )}
               <div className="btn-row">

@@ -4,12 +4,13 @@
    ============================================================ */
 .desktop {
   position: fixed; inset: 0; overflow: hidden;
-  background-color: var(--black);
+  background: var(--black) url('/wallpaper.png') center / cover no-repeat;
   color: var(--paper);
 }
 :root[data-bg='grid'] .desktop {
   background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
   background-size: 24px 24px;
+  
 }
 :root[data-bg='stars'] .desktop {
   background-image: radial-gradient(var(--acid) 1px, transparent 1.5px), radial-gradient(var(--magenta) 1px, transparent 1.5px);
@@ -41,7 +42,7 @@
 }
 .browser.is-maximized { top: 0; left: 0; right: 0; bottom: var(--taskbar-h); box-shadow: var(--bevel-out); }
 .browser.is-hidden { visibility: hidden; pointer-events: none; }
-.title-bolt { width: 14px; height: 18px; color: var(--acid); }
+.title-skull { width: 20px; height: 20px; color: var(--white); }
 .menubar { display: flex; gap: 2px; padding: 2px 2px 0; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--black); }
 .menu { position: relative; }
 .menu-btn { background: none; border: 0; padding: 3px 10px; cursor: pointer; color: var(--black); }
@@ -64,9 +65,9 @@
   background: var(--paper); border-right: 3px solid var(--black); padding: 18px 14px 24px;
   display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; align-self: start; max-height: 100%;
 }
-.logo-sticker { display: inline-block; align-self: flex-start; text-decoration: none; transform: rotate(-3deg); }
+.logo-sticker { display: block; align-self: stretch; text-decoration: none; }
 .logo-sticker:hover { background: none; }
-.logo-sticker img { max-height: 70px; width: auto; }
+.logo-sticker img { display: block; width: 100%; max-width: 240px; height: auto; }
 .logo-text {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--acid); color: var(--black);
   font-family: var(--font-display); font-size: 1.8rem; line-height: 1; letter-spacing: 0.01em; box-shadow: 4px 4px 0 var(--black);
@@ -115,7 +116,7 @@
   font-family: var(--font-ui); font-weight: 700; font-style: italic; font-size: 1.05rem;
 }
 .start-btn[aria-expanded='true'], .start-btn:active { box-shadow: var(--bevel-in); }
-.start-bolt { width: 16px; height: 20px; color: var(--acid); }
+.start-skull { width: 22px; height: 22px; color: var(--white); }
 .start-menu { position: absolute; bottom: calc(100% + 4px); left: 0; display: flex; min-width: 260px; background: var(--gray); box-shadow: var(--bevel-out), var(--hard-shadow-sm); padding: 3px; }
 .start-side { writing-mode: vertical-rl; transform: rotate(180deg); background: linear-gradient(0deg, var(--titlebar-from), var(--blue)); color: var(--white); font-family: var(--font-display); font-size: 1.4rem; padding: 8px 4px; letter-spacing: .05em; }
 .start-menu ul { list-style: none; margin: 0; padding: 0; flex: 1; }
@@ -202,3 +203,7 @@
   .desktop, .browser { position: static; inset: auto; }
   .browser-scroll { overflow: visible; }
 }
+
+
+.home-logo { margin: 8px 0 0; line-height: 0; }
+.home-logo img { display: block; width: 100%; max-width: 560px; height: auto; }

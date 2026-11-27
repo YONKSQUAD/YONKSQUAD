@@ -26,6 +26,18 @@ export function Bolt({ className = '' }) {
   );
 }
 
+// Pega esta función en client/src/components/Decor.jsx, debajo de la función Bolt.
+export function Skull({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+      <path fill="currentColor" stroke="#000" strokeWidth="1"
+        d="M4 1h8v1h1v1h1v6h-1v2h-2v3H5v-3H3V9H2V3h1V2h1z" />
+      <path fill="#000" d="M4 5h3v3H4zM9 5h3v3H9zM7 9h2v1H7zM6 12h1v2H6zM9 12h1v2H9z" />
+    </svg>
+  );
+}
+
+
 export function PageTitle({ children, sub, star = true }) {
   return (
     <header className="page-head">

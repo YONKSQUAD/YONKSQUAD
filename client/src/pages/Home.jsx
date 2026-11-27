@@ -29,7 +29,7 @@ export default function Home() {
       <header className="home-hero">
         <div className="home-name-wrap">
           <p className="home-kicker">C:\&gt; abriendo la computadora de</p>
-          <h1 className="home-name" style={{ '--len': Math.max(5, ...artist.split(/\s+/).map((w) => w.length)) }}>{artist}</h1>
+          <h1 className="home-logo"><img src="/logo.png" alt={artist} /></h1>
           <ScribbleStar className="scribble-star home-star" />
           {settings?.tagline && <p className="home-tagline"><span className="sticker">{settings.tagline}</span></p>}
         </div>

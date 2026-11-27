@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PixelIcon from './PixelIcon.jsx';
-import { Bolt } from './Decor.jsx';
+import { Skull } from './Decor.jsx';
 import { useWindows } from '../windows/WindowManager.jsx';
 
 function Clock() {
@@ -36,7 +36,7 @@ export default function Taskbar({ links, windows: winButtons, extra }) {
     <div className="taskbar" role="navigation" aria-label="Barra de tareas">
       <div className="start" ref={ref}>
         <button type="button" className="start-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
-          <Bolt className="start-bolt" /> Inicio
+          <Skull className="start-skull" /> Inicio
         </button>
         {open && (
           <div className="start-menu" role="menu">

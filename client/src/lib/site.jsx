@@ -38,8 +38,8 @@ export function SiteProvider({ children }) {
   useEffect(() => { load(); }, [load]);
 
   const sections = settings?.sections || { events: true, blog: true, music: true, about: true, contact: true };
-  const artist = settings?.artist_name || 'ARTISTA';
-  const exeName = `${artist.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').toUpperCase() || 'ARTISTA'}.EXE`;
+  const artist = settings?.artist_name || 'YNKY';
+  const exeName = `${artist.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').toUpperCase() || 'YNKY'}.EXE`;
 
   return (
     <SiteCtx.Provider value={{ settings, error, loading, reload: load, sections, artist, exeName, setSettings: (s) => { setSettings(s); applyTheme(s); } }}>
